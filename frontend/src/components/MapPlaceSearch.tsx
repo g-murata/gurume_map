@@ -64,7 +64,7 @@ export function MapPlaceSearch({ map }: MapPlaceSearchProps) {
           <input
             type="search"
             aria-label="地図で店名・住所を検索"
-            placeholder={PLACE_SEARCH_ENABLED ? '店名・住所で地図を検索' : 'Commingsoon...'}
+            placeholder={PLACE_SEARCH_ENABLED ? '店名・住所で地図を検索' : '今後、お店を検索できるようになります'}
             className="min-w-0 flex-1 rounded border border-gray-300 px-2 py-1 text-sm"
             value={query}
             disabled={!PLACE_SEARCH_ENABLED || loading}
