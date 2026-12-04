@@ -324,18 +324,6 @@ export const Main: React.FC<MainProps> = (props) => {
     if (!latestReview.restaurant) return;
     const targetRestrauntId = latestReview.restaurant.id;
 
-    // TODO: ===============地域エリア切り替えは要見当。===============
-    const targetAreaId = latestReview.restaurant.area_id;
-
-    // 1. エリア切り替え（areas配列からインデックスを探す）
-    const targetAreaIndex = (areas as any[]).findIndex((a: any) => Number(a.id) === Number(targetAreaId));
-    if (targetAreaIndex !== -1) {
-      setSelectedArea(targetAreaIndex);
-    } else if (targetAreaId) {
-      setSelectedArea(Math.max(0, targetAreaId - 1));
-    }
-    // ============================================================
-
     // 2. 店舗オブジェクトを取得（店舗一覧にあればそれを、無ければlatestReviewから生成）
     const entry = restaurants.find(r => r.restaurant.id === targetRestrauntId);
     const targetRestaurant = entry ? entry.restaurant : {
@@ -361,6 +349,9 @@ export const Main: React.FC<MainProps> = (props) => {
     filteredRestaurants.find(entry => entry.restaurant.id === selectedLocation.id) : undefined;
 
   const selectedRestaurant = selectedEntry?.restaurant;
+
+  const dialogEntry = selectedItem ? restaurants.find(entry => entry.restaurant.id === selectedItem) : undefined;
+  const dialogRestaurant = dialogEntry?.restaurant ?? (selectedLocation.id === selectedItem ? selectedLocation : undefined);
 
   const handleTagClick = (tagId: number) => {
     if (selectedTags.includes(tagId)) {
@@ -601,12 +592,12 @@ export const Main: React.FC<MainProps> = (props) => {
         <RestrauntModal ReactStarsRating={ReactStarsRating} mode="new" setIsLoading={setIsLoading} restaurant={{} as any} tags={tags} areas={areas as any} selectedArea={selectedArea} coordinateLat={Number(coordinateLat)} coordinateLng={Number(coordinateLng)} setIsDirty={setIsDirty} onSelect={onOpenDialog} setRestraunt={setRestaurants} handleClear={() => { }} setError={setError} error={error} user={user as any} restaurants={restaurants} closeModal={closeModal} onCloseEditDialog={onCloseEditDialog} openImageLightbox={props.openImageLightboxInApp} />
       </Modal>
 
-      {selectedItem && (
+      {selectedItem && dialogRestaurant && (
         <Modal isOpen={true} onRequestClose={() => guardedClose(onCloseDialog)} style={customStyles} contentLabel="Show Restaurant Modal" ariaHideApp={false}>
           {!editModalIsOpen ?
-            <ShowRestrauntModal ReactStarsRating={ReactStarsRating} evaluation={3} setEvaluation={() => { }} onChange={() => { }} onEditDialog={onEditDialog} handleDeleteSubmit={handleDeleteSubmit} onCloseDialog={() => guardedClose(onCloseDialog)} OpenReviewModal={OpenReviewModal} setReview={setReviews} restaurant={selectedRestaurant as any} item={selectedItem} tags_tagged_items={selectedEntry?.tags_tagged_items as any || {}} tags={tags} reviews={reviews} checkUsersWithoutReviews={checkUsersWithoutReviews} setCheckUsersWithoutReviews={setCheckUsersWithoutReviews} isReviewLoading={isReviewLoading} isCheckUserReviewLoading={isCheckUserReviewLoading} setIsLoading={setIsLoading} error={error} setError={setError} setIsDirty={setIsDirty} openImageLightbox={props.openImageLightboxInApp} currentUserInfo={props.userInfo} onReviewsChange={refreshLatestReviews} />
+            <ShowRestrauntModal ReactStarsRating={ReactStarsRating} evaluation={3} setEvaluation={() => { }} onChange={() => { }} onEditDialog={onEditDialog} handleDeleteSubmit={handleDeleteSubmit} onCloseDialog={() => guardedClose(onCloseDialog)} OpenReviewModal={OpenReviewModal} setReview={setReviews} restaurant={dialogRestaurant} item={selectedItem} tags_tagged_items={dialogEntry?.tags_tagged_items as any || {}} tags={tags} reviews={reviews} checkUsersWithoutReviews={checkUsersWithoutReviews} setCheckUsersWithoutReviews={setCheckUsersWithoutReviews} isReviewLoading={isReviewLoading} isCheckUserReviewLoading={isCheckUserReviewLoading} setIsLoading={setIsLoading} error={error} setError={setError} setIsDirty={setIsDirty} openImageLightbox={props.openImageLightboxInApp} currentUserInfo={props.userInfo} onReviewsChange={refreshLatestReviews} />
             :
-            <RestrauntModal ReactStarsRating={ReactStarsRating} mode="edit" setIsLoading={setIsLoading} restaurant={selectedRestaurant as any} tags_tagged_items={selectedEntry?.tags_tagged_items as any} tags={tags} areas={areas as any} selectedArea={selectedArea} coordinateLat={(selectedRestaurant as any).lat} coordinateLng={(selectedRestaurant as any).lng} setIsDirty={setIsDirty} onSelect={onOpenDialog} setRestraunt={setRestaurants} handleClear={() => { }} setError={setError} error={error} user={user as any} restaurants={restaurants} closeModal={closeModal} onCloseEditDialog={onCloseEditDialog} openImageLightbox={props.openImageLightboxInApp} />
+            <RestrauntModal ReactStarsRating={ReactStarsRating} mode="edit" setIsLoading={setIsLoading} restaurant={dialogRestaurant} tags_tagged_items={dialogEntry?.tags_tagged_items as any} tags={tags} areas={areas as any} selectedArea={selectedArea} coordinateLat={(dialogRestaurant).lat} coordinateLng={(dialogRestaurant).lng} setIsDirty={setIsDirty} onSelect={onOpenDialog} setRestraunt={setRestaurants} handleClear={() => { }} setError={setError} error={error} user={user as any} restaurants={restaurants} closeModal={closeModal} onCloseEditDialog={onCloseEditDialog} openImageLightbox={props.openImageLightboxInApp} />
           }
         </Modal>
       )}
