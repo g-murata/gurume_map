@@ -6,6 +6,7 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
+      resources :place_searches, only: [:create]
       resources :restraunts
       resources :reviews do
         collection do

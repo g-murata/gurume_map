@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_03_26_000000) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_04_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -62,6 +62,12 @@ ActiveRecord::Schema[7.0].define(version: 2026_03_26_000000) do
     t.string "comment"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "place_search_usages", force: :cascade do |t|
+    t.date "month", null: false
+    t.integer "request_count", default: 0, null: false
+    t.index ["month"], name: "index_place_search_usages_on_month", unique: true
   end
 
   create_table "restraunts", force: :cascade do |t|

@@ -1,5 +1,6 @@
 const DEFAULT_API_LOCALHOST = process.env.REACT_APP_RAILS_API_ENDPOINT;
 
+export const placeSearches = `${DEFAULT_API_LOCALHOST}/place_searches`;
 export const restaurants = `${DEFAULT_API_LOCALHOST}/restraunts`;
 export const restaurant = (restaurantId: number | string) => `${DEFAULT_API_LOCALHOST}/restraunts/${restaurantId}`;
 export const reviews = `${DEFAULT_API_LOCALHOST}/reviews`;
