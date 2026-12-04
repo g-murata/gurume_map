@@ -63,6 +63,7 @@ export const RestrauntModal: React.FC<RestrauntModalProps> = (props) => {
   const [localIsLoading, setLocalIsLoading] = useState(false);
   const [preview, setPreview] = useState(isEditMode ? (restaurant.image_url || '') : '');
   const [reviewPreview, setReviewPreview] = useState('');
+  const [includeReview, setIncludeReview] = useState(false);
   const [initialEvaluation, setInitialEvaluation] = useState(3);
 
   // 初期化: 編集モードの場合は既存のタグをセット
@@ -202,9 +203,6 @@ export const RestrauntModal: React.FC<RestrauntModalProps> = (props) => {
         await deleteTagsTaggedItem({tagged_item_id: restaurant.id});
       } else {
         const reviewContent = reviewContentInput?.value;
-        const hasReviewData = (reviewContent && reviewContent.trim() !== '') || 
-                              reviewImageFile !== null || 
-                              initialEvaluation !== 3;
 
         res = await postRestraunt({
           name: nameInput.value,
@@ -215,9 +213,10 @@ export const RestrauntModal: React.FC<RestrauntModalProps> = (props) => {
           area_id: Number(selectedArea + 1),
           email: user.email,
           image: image,
-          evaluation: hasReviewData ? initialEvaluation : undefined,
-          review_content: hasReviewData ? reviewContent : undefined,
-          review_image: hasReviewData ? reviewImageFile : undefined
+          include_review: includeReview,
+          evaluation: includeReview ? initialEvaluation : undefined,
+          review_content: includeReview ? reviewContent : undefined,
+          review_image: includeReview ? reviewImageFile : undefined
         });
       }
 
@@ -383,52 +382,59 @@ export const RestrauntModal: React.FC<RestrauntModalProps> = (props) => {
 
         {!isEditMode && (
           <div className="mb-8 p-6 bg-yellow-50 rounded-2xl border-2 border-yellow-100 shadow-inner">
-            <h3 className="text-yellow-800 font-bold mb-4 flex items-center gap-2">
-              ✍️ あなたの最初のレビュー <span className="text-[10px] bg-yellow-200 px-2 py-0.5 rounded text-yellow-700 font-normal">任意</span>
-            </h3>
-            
-            <div className="mb-4">
-              <label className="block text-yellow-700 text-xs font-bold mb-1">評価</label>
-              {ReactStarsRating && (
-                <ReactStarsRating 
-                  onChange={(val: number) => {
-                    setInitialEvaluation(val);
-                    setTimeout(checkDirty, 0);
-                  }} 
-                  value={initialEvaluation} 
-                  className="flex gap-1"
-                />
-              )}
-            </div>
-
-            <div>
-              <label className="block text-yellow-700 text-xs font-bold mb-1">感想</label>
-              <textarea 
-                id="review_content" 
-                name="review_content" 
-                rows={3} 
-                className="w-full bg-white border border-yellow-200 rounded-xl px-4 py-3 text-gray-800 placeholder-yellow-300/60 focus:outline-none focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/10 transition-all mb-4" 
-                placeholder="「ここのランチはコスパ最強！」など..."
-              ></textarea>
-            </div>
-
-            <div>
-              <label className="block text-yellow-700 text-xs font-bold mb-2">レビューの写真 <span className="text-[10px] font-normal ml-1">(今日食べた料理など)</span></label>
-              <input 
-                type="file" 
-                id="review_image" 
-                name="review_image" 
-                accept="image/*"
-                onChange={handleReviewImageChange}
-                className="w-full bg-white/50 border border-yellow-200 rounded-xl px-4 py-2 text-gray-800 text-xs focus:outline-none file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-[10px] file:font-semibold file:bg-yellow-100 file:text-yellow-700 hover:file:bg-yellow-200" 
+            <label className="flex items-center gap-2 font-bold text-yellow-800">
+              <input
+                type="checkbox"
+                checked={includeReview}
+                onChange={(event) => setIncludeReview(event.target.checked)}
               />
-              {reviewPreview && (
-                <div className="mt-3 relative w-full h-40 rounded-xl overflow-hidden border border-yellow-200 bg-white flex items-center justify-center cursor-pointer group" onClick={() => openImageLightbox(reviewPreview)}>
-                  <img src={reviewPreview} alt="Review Preview" className="max-w-full max-h-full object-contain" />
-                  <button type="button" onClick={handleRemoveReviewImage} className="absolute top-2 right-2 bg-black/50 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs hover:bg-black/70">✕</button>
-                </div>
-              )}
-            </div>
+              レビューも合わせて登録
+            </label>
+
+            <fieldset hidden={!includeReview} disabled={!includeReview} className="mt-4">
+              <div className="mb-4">
+                <label className="block text-yellow-700 text-xs font-bold mb-1">評価</label>
+                {ReactStarsRating && (
+                  <ReactStarsRating 
+                    onChange={(val: number) => {
+                      setInitialEvaluation(val);
+                      setTimeout(checkDirty, 0);
+                    }} 
+                    value={initialEvaluation} 
+                    className="flex gap-1"
+                  />
+                )}
+              </div>
+
+              <div>
+                <label className="block text-yellow-700 text-xs font-bold mb-1">感想</label>
+                <textarea 
+                  id="review_content" 
+                  name="review_content" 
+                  rows={3} 
+                  className="w-full bg-white border border-yellow-200 rounded-xl px-4 py-3 text-gray-800 placeholder-yellow-300/60 focus:outline-none focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/10 transition-all mb-4" 
+                  placeholder="「ここのランチはコスパ最強！」など..."
+                ></textarea>
+              </div>
+
+              <div>
+                <label className="block text-yellow-700 text-xs font-bold mb-2">レビューの写真 <span className="text-[10px] font-normal ml-1">(今日食べた料理など)</span></label>
+                <input 
+                  type="file" 
+                  id="review_image" 
+                  name="review_image" 
+                  accept="image/*"
+                  onChange={handleReviewImageChange}
+                  className="w-full bg-white/50 border border-yellow-200 rounded-xl px-4 py-2 text-gray-800 text-xs focus:outline-none file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-[10px] file:font-semibold file:bg-yellow-100 file:text-yellow-700 hover:file:bg-yellow-200" 
+                />
+                {reviewPreview && (
+                  <div className="mt-3 relative w-full h-40 rounded-xl overflow-hidden border border-yellow-200 bg-white flex items-center justify-center cursor-pointer group" onClick={() => openImageLightbox(reviewPreview)}>
+                    <img src={reviewPreview} alt="Review Preview" className="max-w-full max-h-full object-contain" />
+                    <button type="button" onClick={handleRemoveReviewImage} className="absolute top-2 right-2 bg-black/50 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs hover:bg-black/70">✕</button>
+                  </div>
+                )}
+              </div>
+            </fieldset>
           </div>
         )}
 

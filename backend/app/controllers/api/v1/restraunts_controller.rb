@@ -25,12 +25,7 @@ module Api
           @restraunt.user_id = User.where(email: params[:email]).pick(:id)
           @restraunt.save!
 
-          # レビュー情報があれば作成（本文がある、画像がある、または評価がデフォルトの3以外）
-          has_content = params[:review_content].present?
-          has_image = params[:review_image].present?
-          has_changed_evaluation = params[:evaluation].present? && params[:evaluation].to_i != 3
-
-          if has_content || has_image || has_changed_evaluation
+          if include_review?
             Review.create!(
               restraunt_id: @restraunt.id,
               user_id: @restraunt.user_id,
@@ -81,6 +76,15 @@ module Api
       end
 
       private
+
+      def include_review?
+        if params.key?(:include_review)
+          return ActiveModel::Type::Boolean.new.cast(params[:include_review])
+        end
+
+        params[:review_content].present? || params[:review_image].present? ||
+          (params[:evaluation].present? && params[:evaluation].to_i != 3)
+      end
 
       def restraunt_params
         params.permit(:name, :lat, :lng, :url, :description, :area_id, :image, :email, :evaluation, :review_content, :review_image)

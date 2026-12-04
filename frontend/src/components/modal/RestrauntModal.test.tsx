@@ -54,12 +54,18 @@ describe('RestrauntModal Consolidation', () => {
       expect(screen.getByPlaceholderText('例：美味しいラーメン屋')).toHaveValue('');
     });
 
-    test('should call postRestraunt on submit', async () => {
-      (postRestraunt as jest.Mock).mockResolvedValue({ restraunts: { id: 2, name: 'New' }, user_name: 'User' });
+    test.each([false, true])('submits the optional review when checked (%s)', async (includeReview) => {
+      (postRestraunt as jest.Mock).mockResolvedValue({ restraunt: { id: 2, name: 'New' }, user_name: 'User' });
       (postTagsTaggedItem as jest.Mock).mockResolvedValue({ tags_tagged_item: {} });
 
       render(<RestrauntModal {...createProps} />);
       
+      const checkbox = screen.getByRole('checkbox', { name: 'レビューも合わせて登録' });
+      expect(document.getElementById('review_content')).not.toBeVisible();
+      if (includeReview) {
+        fireEvent.click(checkbox);
+        expect(document.getElementById('review_content')).toBeVisible();
+      }
       fireEvent.change(screen.getByLabelText(/店名/), { target: { value: 'New Restaurant' } });
       const form = screen.getByRole('button', { name: 'このお店を登録する' }).closest('form');
       if (form) fireEvent.submit(form);
@@ -67,7 +73,10 @@ describe('RestrauntModal Consolidation', () => {
       await waitFor(() => {
         expect(postRestraunt).toHaveBeenCalledWith(expect.objectContaining({
           name: 'New Restaurant',
-          email: 'test@example.com'
+          email: 'test@example.com',
+          include_review: includeReview,
+          evaluation: includeReview ? 3 : undefined,
+          review_content: includeReview ? '' : undefined
         }));
       });
     });

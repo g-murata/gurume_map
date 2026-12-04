@@ -11,6 +11,7 @@ export interface PostRestrauntParams {
   description?: string;
   area_id: number;
   image?: File | null;
+  include_review?: boolean;
   evaluation?: number;
   review_content?: string;
   review_image?: File | null;
@@ -47,6 +48,9 @@ export const postRestraunt = (params: PostRestrauntParams): Promise<{ restraunt:
   formData.append('area_id', String(params.area_id));
   if (params.image) {
     formData.append('image', params.image);
+  }
+  if (params.include_review !== undefined) {
+    formData.append('include_review', String(params.include_review));
   }
   if (params.evaluation) {
     formData.append('evaluation', String(params.evaluation));
