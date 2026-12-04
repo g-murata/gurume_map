@@ -491,7 +491,7 @@ export const Main: React.FC<MainProps> = (props) => {
 
           {/* Map Area */}
           <div className={`h-full w-full flex-1 relative ${viewMode === 'list' ? 'hidden md:block' : 'block'}`} data-testid="google-map-container">
-            <GoogleMap mapContainerClassName="w-full h-full" center={mapCenter} zoom={16} options={{ fullscreenControl: false, restriction: { latLngBounds: TOKYO_BOUNDS, strictBounds: true } }} onClick={getLatLng}>
+            <GoogleMap mapContainerClassName="w-full h-full" center={mapCenter} zoom={15} options={{ fullscreenControl: false, restriction: { latLngBounds: TOKYO_BOUNDS, strictBounds: true } }} onClick={getLatLng}>
               {filteredRestaurants.map((entry) => {
                 const restaurant = entry.restaurant;
                 const isSelected = selectedRestaurant?.id === restaurant.id;
