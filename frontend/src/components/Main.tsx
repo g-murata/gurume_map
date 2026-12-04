@@ -23,6 +23,7 @@ import { RestrauntModal } from './modal/RestrauntModal';
 import { TagList } from './TagList';
 import { DateTimeConverter } from './DateTimeConverter'
 import { AreaList } from './AreaList';
+import { MapPlaceSearch } from './MapPlaceSearch';
 import { LatestReviewsCarousel } from './LatestReviewsCarousel';
 import { User, Restraunt, Review, Tag, TagsTaggedItem, Area, LatestReview } from '../types/index';
 
@@ -89,6 +90,7 @@ interface MainProps {
 export const Main: React.FC<MainProps> = (props) => {
   const { isDirty, setIsDirty } = useAuthContext();
   const user = auth.currentUser;
+  const [map, setMap] = useState<google.maps.Map | null>(null);
   const [error, setError] = useState('');
 
   const [restaurants, setRestaurants] = useState<RestaurantEntry[]>([])
@@ -491,7 +493,8 @@ export const Main: React.FC<MainProps> = (props) => {
 
           {/* Map Area */}
           <div className={`h-full w-full flex-1 relative ${viewMode === 'list' ? 'hidden md:block' : 'block'}`} data-testid="google-map-container">
-            <GoogleMap mapContainerClassName="w-full h-full" center={mapCenter} zoom={15} options={{ fullscreenControl: false, restriction: { latLngBounds: TOKYO_BOUNDS, strictBounds: true } }} onClick={getLatLng}>
+            <GoogleMap mapContainerClassName="w-full h-full" center={mapCenter} zoom={15} options={{ fullscreenControl: false, restriction: { latLngBounds: TOKYO_BOUNDS, strictBounds: true } }} onClick={getLatLng} onLoad={setMap}>
+              <MapPlaceSearch map={map} bounds={TOKYO_BOUNDS} />
               {filteredRestaurants.map((entry) => {
                 const restaurant = entry.restaurant;
                 const isSelected = selectedRestaurant?.id === restaurant.id;
